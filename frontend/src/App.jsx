@@ -7,8 +7,8 @@ import {
 
 import "@livekit/components-styles";
 
-const LIVEKIT_URL = "ws://localhost:7880";
-const BACKEND_URL = "http://localhost:5000";
+const LIVEKIT_URL = `wss://${window.location.host}`;
+const BACKEND_URL = '';
 
 export default function App() {
   const [name, setName] = useState("");

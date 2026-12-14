@@ -1,12 +1,8 @@
-
 services:
   livekit:
     image: livekit/livekit-server:latest
-    command: --dev --bind 0.0.0.0
-    ports:
-      - "7880:7880"
-      - "7881:7881"
-      - "7882:7882/udp"
-    environment:
-      LIVEKIT_KEYS: "devkey: secret"
+    command: --config /etc/livekit.yaml
+    network_mode: host
     restart: unless-stopped
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro

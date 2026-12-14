@@ -1,85 +1,60 @@
-
-require("dotenv").config();
-
-const express = require("express");
-const cors = require("cors");
-const path = require("path");
-const { AccessToken } = require("livekit-server-sdk");
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const { AccessToken } = require('livekit-server-sdk');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = 5000;
 
-// LiveKit credentials from environment variables
-const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY;
-const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET;
-
-if (!LIVEKIT_API_KEY || !LIVEKIT_API_SECRET) {
-  throw new Error("LiveKit credentials missing in .env file");
-}
+// Yeh dono keys livekit.yaml se match honi chahiye
+const LIVEKIT_API_KEY = 'devkey';
+const LIVEKIT_API_SECRET = 'my_super_secret_livekit_key_12345678';
 
 app.use(cors());
 app.use(express.json());
 
-// Serve React frontend
-const publicFolder = path.join(__dirname, "public");
+// 1. Backend ke "public" folder se React website dikhao
+const publicFolder = path.join(__dirname, 'public');
 app.use(express.static(publicFolder));
 
-// Test backend
-app.get("/api/health", (req, res) => {
-  res.json({
-    status: "LiveKit token server is running!"
-  });
-});
-
-// Generate access token
-app.post("/get-token", async (req, res) => {
+// 2. Token banane wala API (same as before)
+app.post('/get-token', async (req, res) => {
   try {
     const { roomName, participantName, role } = req.body;
 
     if (!roomName || !participantName) {
-      return res.status(400).json({
-        error: "roomName and participantName are required"
-      });
+      return res.status(400).json({ error: 'roomName and participantName are required' });
     }
 
-    const userRole = role === "host" ? "host" : "student";
+    const userRole = role === 'host' ? 'host' : 'student';
 
-    const token = new AccessToken(
-      LIVEKIT_API_KEY,
-      LIVEKIT_API_SECRET,
-      {
-        identity: participantName,
-        name: `${participantName} (${userRole})`,
-        metadata: JSON.stringify({ role: userRole })
-      }
-    );
+    const token = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
+      identity: participantName,
+      name: `${participantName} (${userRole})`,
+      metadata: JSON.stringify({ role: userRole }),
+    });
 
     token.addGrant({
       roomJoin: true,
       room: roomName,
       canPublish: true,
       canSubscribe: true,
-      roomAdmin: userRole === "host"
+      roomAdmin: userRole === 'host',
     });
 
     const jwt = await token.toJwt();
-
-    res.json({ token });
-
+    res.json({ token: jwt });
   } catch (error) {
-    console.error("Token error:", error);
-
-    res.status(500).json({
-      error: "Failed to generate token"
-    });
+    console.error('Error creating token:', error);
+    res.status(500).json({ error: 'Failed to generate token' });
   }
 });
 
-// React fallback
+// 3. Kisi bhi page par React ki index.html dikhao
 app.use((req, res) => {
-  res.sendFile(path.join(publicFolder, "index.html"));
+  res.sendFile(path.join(publicFolder, 'index.html'));
 });
 
 app.listen(PORT, () => {
-  console.log(`Backend running on port ${PORT}`);
+  console.log(`Backend running at http://localhost:${PORT}`);
 });

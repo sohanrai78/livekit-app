@@ -1,7 +1,4 @@
-node_modules/
-frontend/dist/
-backend/public/
-.ssh/
-.env
-.env.*
-!.env.example
+node_modules
+frontend/dist
+backend/public
+.ssh
